@@ -280,7 +280,7 @@ footer{padding-top:18px;padding-bottom:40px;color:var(--dim)}footer b{color:var(
 </section>
 <section id="songs" hidden>
   <div class="two">
-    <div class="panel" style="margin-top:0"><div class="row"><h2>My songs</h2><button id="newsong" class="push">Start a new song</button><button id="dupsong">Copy this song</button></div><p class="dim">Every change saves by itself in this browser.</p><div id="library"></div></div>
+    <div class="panel" style="margin-top:0"><div class="row"><h2>My songs</h2><button id="newsong" class="push">Start a new song</button><button id="dupsong">Copy this song</button></div><p class="dim">Every change saves by itself in this browser, and again every 30 seconds while you work or record.</p><div id="library"></div></div>
     <div class="panel" style="margin-top:0"><div class="row"><h2>Back up and move songs</h2></div>
       <p>Your songs live in this browser, so clearing its data erases them. A project file holds the whole song: beat, vocals, lyrics, imported songs and settings. Open it in McK-studios on any phone or computer to keep working.</p>
       <div class="row" style="margin-top:12px"><button id="savep">Back up this song</button><button id="saveall">Back up every song</button><label class="file">Open a backup<input type="file" id="openp" accept=".json,application/json"></label></div>
@@ -288,8 +288,8 @@ footer{padding-top:18px;padding-bottom:40px;color:var(--dim)}footer b{color:var(
   </div>
 </section>
 </main>
-<footer class="wrap"><p><b>© 2026 McKinney Holdings LLC. Version 2.5.</b> All rights reserved.</p>
-  <details><summary>Credits and licenses</summary><p>Vocal removal uses <b>Spleeter</b>, © 2019-present Deezer SA, MIT License, and <b>TensorFlow.js</b>, © Google LLC, Apache License 2.0. The recorded drums and instruments come from the <b>Versilian Community Sample Library</b>, <b>VSCO 2 Community Edition</b>, Karoryfer Samples (<b>Emilyguitar</b>, <b>Shinyguitar</b>, <b>Black And Blue Basses</b>), <b>Virtuosity Drums</b> and the <b>Sonic Pi</b> sample set, all released to the public domain under CC0 1.0. PDF files are read with <b>pdf.js</b> by Mozilla, under the Apache License 2.0. Words in recordings are written out by <b>Whisper</b> by OpenAI, under the MIT license, on your own device. Apple Lossless files are read with code based on Apple's <b>ALAC</b> decoder and <b>alac.js</b> by Audiocogs, under the Apache License 2.0. MP3 files are made with <b>lamejs</b> 1.2.1, LGPL, github.com/zhuker/lamejs. The typeface is <b>Archivo</b>, SIL Open Font License 1.1. These parts belong to their owners. If you build on someone else's recording, get their permission before you release or sell the song, even with the vocals removed.</p></details></footer>
+<footer class="wrap"><p><b>© 2026 McKinney Holdings LLC. Version 2.6.</b> All rights reserved. <span id="savedat"></span></p>
+  <details><summary>Credits and licenses</summary><p>Vocal removal uses the <b>UVR-MDX-NET Inst HQ 4</b> model from <b>Ultimate Vocal Remover</b> by Anjok07, aufr33 and its other developers, github.com/Anjok07/ultimatevocalremovergui, MIT License, on the MDX-Net design by KUIELab. Older browsers use <b>Spleeter</b>, © 2019-present Deezer SA, MIT License, and <b>TensorFlow.js</b>, © Google LLC, Apache License 2.0. The recorded drums and instruments come from the <b>Versilian Community Sample Library</b>, <b>VSCO 2 Community Edition</b>, Karoryfer Samples (<b>Emilyguitar</b>, <b>Shinyguitar</b>, <b>Black And Blue Basses</b>), <b>Virtuosity Drums</b> and the <b>Sonic Pi</b> sample set, all released to the public domain under CC0 1.0. PDF files are read with <b>pdf.js</b> by Mozilla, under the Apache License 2.0. Words in recordings are written out by <b>Whisper</b> by OpenAI, under the MIT license, on your own device. Apple Lossless files are read with code based on Apple's <b>ALAC</b> decoder and <b>alac.js</b> by Audiocogs, under the Apache License 2.0. MP3 files are made with <b>lamejs</b> 1.2.1, LGPL, github.com/zhuker/lamejs. The typeface is <b>Archivo</b>, SIL Open Font License 1.1. These parts belong to their owners. If you build on someone else's recording, get their permission before you release or sell the song, even with the vocals removed.</p></details></footer>
 <div id="dropzone" hidden><div data-spot="beat"><b id="dropsay">Make it my beat</b><span id="dropsub"></span></div><div data-spot="voice"><b>Add it as my vocal</b><span>Lands at the white marker</span></div><div data-spot="words"><b>Write out its words</b><span>Goes to the lyrics pad</span></div></div>
 <div id="lockbar" role="dialog" aria-labelledby="locktitle" hidden><h2 id="locktitle"></h2><p id="locktext"></p><p><b>These work:</b> MP3, WAV, M4A, FLAC and AIFF files, songs you bought from the iTunes Store (very old ones can be locked), songs from your own CDs, and beats you downloaded.</p><p id="lockmac"><b>In Apple's Music app:</b> click the song, then choose File and Show in Finder. Drag that file here. If its name ends in .m4p, it is locked.</p><div class="row"><button id="lockpick">Choose a song file</button><button id="lockx">Close</button></div></div>
 <div id="handbar" role="status" hidden><p><b>Your file is ready</b><br><span id="handname"></span></p><button id="hand">Save or send</button><button id="handx">Close</button></div><div id="count" hidden></div><div id="toast" role="status" hidden></div>
@@ -1487,7 +1487,7 @@ async function renderSong(P, bank, sr, { section, only, say, track, rounds = 1, 
   return ctx.startRendering();
 }
 
-/* ---------- vocal removal: Spleeter's accompaniment network, run on this device's graphics chip ---------- */
+/* ---------- the older, lighter vocal remover: Spleeter's accompaniment network. Used where the strong one cannot run ---------- */
 const NOVOX = 0.005; /* below this share the song counts as an instrumental */
 const vox = { net: null, off: '' };
 async function voxNet() {
@@ -1523,10 +1523,9 @@ const FFT4 = (() => {
 function centerMask(m, re, im) {
   for (let t = 0; t < 512; t++) for (let k = 0; k < 1024; k++) { const i = (t * 1024 + k) * 2, o = t * 4096, j = 4096 - k & 4095, lr = (re[o + k] + re[o + j]) / 2, li = (im[o + k] - im[o + j]) / 2, rr = (im[o + k] + im[o + j]) / 2, ri = (re[o + j] - re[o + k]) / 2, e = lr * lr + li * li + rr * rr + ri * ri; const c = k < 14 || !e ? 0 : Math.max(0, 2 * (lr * rr + li * ri) / e); m[i] = m[i + 1] = 1 - 0.95 * Math.pow(c, 6); }
 }
-/* takes 44.1 kHz stereo, gives back the music without the singer and how much of the sound was voice */
-async function stripVocals(L, R, say) {
+async function stripLight(L, R, say) {
   const N = 4096, H = 1024, T = 512, n = L.length, win = new Float32Array(N); for (let i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / N);
-  let net = null, how = 'model'; try { net = await voxNet(); } catch (e) { how = 'center'; }
+  let net = null, how = 'light'; try { net = await voxNet(); } catch (e) { how = 'center'; }
   if (!net) { let d = 0, a = 0; for (let i = 0; i < n; i += 7) { d += (L[i] - R[i]) ** 2; a += L[i] ** 2 + R[i] ** 2; } if (d < a * 0.002) throw new Error('mono'); }
   const oL = new Float32Array(n), oR = new Float32Array(n), frames = Math.ceil((n + N) / H), re = new Float32Array(T * N), im = new Float32Array(T * N), mag = new Float32Array(T * 2048), loud = []; let all = 0, voice = 0, gap = performance.now();
   for (let f0 = 0; f0 < frames; f0 += T) {
@@ -1550,6 +1549,104 @@ async function stripVocals(L, R, say) {
     say(Math.min(1, (f0 + T) / frames)); await new Promise(r => setTimeout(r));
   }
   return { L: oL, R: oR, share: all ? voice / all : 0, how };
+}
+
+/* ---------- vocal removal: the UVR MDX-NET Inst HQ 4 network, run on this device's graphics chip through WebGPU ---------- */
+const hq = { net: null, off: '' };
+async function hqNet() {
+  if (hq.net) return hq.net; if (hq.off) throw new Error(hq.off);
+  const ad = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' }).catch(() => null); if (!ad) { hq.off = 'webgpu'; throw new Error(hq.off); }
+  if (!window.MCK_HQ) { const e = $('hqmodel'); if (e) { const s = document.createElement('script'); s.textContent = e.textContent; document.head.append(s); s.remove(); } else await script('vocal-hq.js'); }
+  const M = window.MCK_HQ; window.MCK_HQ = null; if (!M) throw new Error('model');
+  const half = ad.features.has('shader-f16'), dev = await ad.requestDevice({ requiredFeatures: half ? ['shader-f16'] : [] }); dev.lost.then(() => { if (hq.dev === dev) hq.net = hq.dev = null; }); hq.dev = dev;
+  const S = GPUBufferUsage, bytes = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; }, f32 = s => new Float32Array(bytes(s));
+  /* half precision needs half the memory and is faster on most chips */
+  const fi = new Float32Array(1), ui = new Uint32Array(fi.buffer), small = a => { const o = new Uint16Array(a.length); for (let i = 0; i < a.length; i++) { fi[0] = a[i]; const u = ui[0], e = (u >> 23 & 255) - 112, m = u & 0x7fffff; o[i] = u >> 16 & 0x8000 | (e >= 31 ? 0x7bff : e > 0 ? (e << 10 | m >> 13) + (m >> 12 & 1) : e < -10 ? 0 : (m | 0x800000) >> 14 - e); } return o; };
+  const load = a => { const d = half ? small(a) : a, b = dev.createBuffer({ size: d.byteLength, usage: S.STORAGE | S.COPY_DST }); dev.queue.writeBuffer(b, 0, d); return b; };
+  for (const k of M) { /* weights are laid out so four values load at once */
+    const q = new Int8Array(bytes(k.q)), g = f32(k.scale), A = k.in, Z = k.out, A4 = Math.ceil(A / 4) * 4, w = new Float32Array(k.t === 'm' ? A4 * Z : q.length);
+    if (k.t === 'm') for (let a = 0; a < A; a++) for (let z = 0; z < Z; z++) w[z * A4 + a] = q[a * Z + z] * g[z];
+    else { const K = k.k * k.k; for (let p = 0, i = 0; p < K; p++) for (let a = 0; a < A; a++) for (let z = 0; z < Z; z++, i++) w[((z >> 2) * K + p) * A * 4 + a * 4 + (z & 3)] = q[i] * g[z]; }
+    k.w = load(w); k.bb = load(f32(k.b)); if (k.s) k.sb = load(f32(k.s)); k.q = k.scale = k.b = k.s = null; await new Promise(r => setTimeout(r));
+  }
+  const N = half ? 'f16' : 'f32', made = {};
+  /* one small program per kind of layer. x: in, y: out, r: the earlier layer it is joined with */
+  const code = (k, T, F, o) => {
+    const c = k.t === 'm' ? k.ch / 4 : k.in / 4, z = k.t === 'm' ? c : k.out / 4, G = k.t === 'm' ? k.out : k.t === 'u' ? F * 2 : k.k === 2 ? F / 2 : F, U = k.t === 'u' ? T * 2 : k.k === 2 ? T / 2 : T;
+    const V = `vec4<${N}>`, I = o.first ? 'f32' : N, O = o.last ? 'f32' : N, extra = k.t === 'm' ? `@group(0) @binding(4) var<storage, read> s: array<${V}>;` : '', join = o.join ? `@group(0) @binding(5) var<storage, read> r: array<${V}>;` : '';
+    const sum = k.t === 'm' ? `let w0 = g.y * ${Math.ceil(F / 4)}u; let x0 = g.x * ${F}u; for (var f = 0u; f < ${Math.ceil(F / 4)}u; f++) { let q = w[w0 + f]; let i = (x0 + f * 4u) * ${c}u + g.z; a += x[i] * q.x + x[i + ${c}u] * q.y + x[i + ${2 * c}u] * q.z + x[i + ${3 * c}u] * q.w; } a = a * s[g.z] + b[g.z];`
+      : `${k.t === 'u' ? `{ let p = (g.x & 1u) * 2u + (g.y & 1u); let i0 = ((g.x >> 1u) * ${F}u + (g.y >> 1u)) * ${c}u;` : `for (var p = 0u; p < ${k.k ** 2}u; p++) { let t = i32(g.x${k.k === 2 ? ' * 2u' : ''} + p / ${k.k}u)${k.k === 3 ? ' - 1' : ''}; let f = i32(g.y${k.k === 2 ? ' * 2u' : ''} + p % ${k.k}u)${k.k === 3 ? ' - 1' : ''}; if (t < 0 || f < 0 || t >= ${T} || f >= ${F}) { continue; } let i0 = u32(t * ${F} + f) * ${c}u;`} let w0 = (g.z * ${k.k ** 2}u + p) * ${c * 4}u; for (var i = 0u; i < ${c}u; i++) { let q = ${V}(x[i0 + i]); let j = w0 + i * 4u; a += w[j] * q.x + w[j + 1u] * q.y + w[j + 2u] * q.z + w[j + 3u] * q.w; } } a += b[g.z];`;
+    return { U, G, z, text: `${half ? 'enable f16;' : ''} @group(0) @binding(0) var<storage, read> x: array<vec4<${I}>>; @group(0) @binding(1) var<storage, read_write> y: array<vec4<${O}>>; @group(0) @binding(2) var<storage, read> w: array<${V}>; @group(0) @binding(3) var<storage, read> b: array<${V}>; ${extra} ${join}
+@compute @workgroup_size(2, 8, 4) fn main(@builtin(global_invocation_id) g: vec3<u32>) { if (g.x >= ${U}u || g.y >= ${G}u || g.z >= ${z}u) { return; } var a = ${V}(); ${sum} let n = (g.x * ${G}u + g.y) * ${z}u + g.z; ${o.last ? '' : `a = max(a, ${V}());`} ${o.join === 'add' ? 'a += r[n];' : o.join === 'mul' ? 'a *= r[n];' : ''} y[n] = vec4<${O}>(a); }` };
+  };
+  /* x holds [real left, imaginary left, real right, imaginary right] for each of 2560 pitches in each of T frames; the answer is the music alone, same layout */
+  const plan = async T0 => {
+    const free = [], all = [], jobs = [], take = n => { const i = free.findIndex(b => b.size === n); if (i >= 0) return free.splice(i, 1)[0]; const b = dev.createBuffer({ size: n, usage: S.STORAGE | S.COPY_DST | S.COPY_SRC }); all.push(b); return b; };
+    let at = 0, T = T0, F = 2560, x = take(T * F * 16); const src = x, kept = [], hold = new Set(), drop = b => { if (!hold.has(b)) free.push(b); };
+    const run = async (o = {}) => {
+      const k = M[at++], c = code(k, T, F, o); made[c.text] ||= dev.createComputePipelineAsync({ layout: 'auto', compute: { module: dev.createShaderModule({ code: c.text }), entryPoint: 'main' } }); const pipe = await made[c.text];
+      const y = take(c.U * c.G * c.z * 4 * (o.last ? 4 : half ? 2 : 4)), e = [x, y, k.w, k.bb]; const list = e.map((b, i) => ({ binding: i, resource: { buffer: b } })); if (k.sb) list.push({ binding: 4, resource: { buffer: k.sb } }); if (o.with) list.push({ binding: 5, resource: { buffer: o.with } });
+      jobs.push({ pipe, set: dev.createBindGroup({ layout: pipe.getBindGroupLayout(0), entries: list }), n: [Math.ceil(c.U / 2), Math.ceil(c.G / 8), Math.ceil(c.z / 4)] }); drop(x); x = y; if (k.t !== 'm') { T = c.U; F = c.G; } else F = c.G;
+    };
+    const block = async () => { for (let i = 0; i < 3; i++) await run(); const y = x; hold.add(y); await run(); await run({ join: 'add', with: y }); hold.delete(y); free.push(y); };
+    await run({ first: true }); for (let i = 0; i < 5; i++) { await block(); hold.add(x); kept.push(x); await run(); } await block();
+    for (let i = 0; i < 5; i++) { const y = kept.pop(); await run({ join: 'mul', with: y }); hold.delete(y); free.push(y); await block(); } await run({ last: true });
+    const out = dev.createBuffer({ size: x.size, usage: S.MAP_READ | S.COPY_DST });
+    return async v => {
+      dev.queue.writeBuffer(src, 0, v); for (let i = 0; i < jobs.length; i += 6) { const e = dev.createCommandEncoder(); for (const j of jobs.slice(i, i + 6)) { const p = e.beginComputePass(); p.setPipeline(j.pipe); p.setBindGroup(0, j.set); p.dispatchWorkgroups(...j.n); p.end(); } if (i + 6 >= jobs.length) e.copyBufferToBuffer(x, 0, out, 0, x.size); dev.queue.submit([e.finish()]); }
+      await out.mapAsync(GPUMapMode.READ); const r = new Float32Array(out.getMappedRange().slice(0)); out.unmap(); return r;
+    };
+  };
+  const plans = {}; return hq.net = async (v, T) => { dev.pushErrorScope('out-of-memory'); dev.pushErrorScope('validation'); const r = await (await (plans[T] ||= plan(T)))(v), e = await dev.popErrorScope() || await dev.popErrorScope(); if (e) { hq.off = 'gpu'; hq.net = null; throw new Error(e.message); } return r; };
+}
+/* in-place 5120-point transform (five 1024-point ones, then joined); left and right travel together as one complex signal */
+const FFT5 = (() => {
+  const N = 5120, Q = 1024, c = new Float32Array(N), s = new Float32Array(N), rev = new Uint16Array(Q), x = new Float32Array(N), y = new Float32Array(N); for (let i = 0; i < N; i++) { c[i] = Math.cos(2 * Math.PI * i / N); s[i] = Math.sin(2 * Math.PI * i / N); } for (let i = 0; i < Q; i++) rev[i] = rev[i >> 1] >> 1 | (i & 1) << 9;
+  return (a, b) => {
+    for (let r = 0; r < 5; r++) {
+      const z = r * Q; for (let i = 0; i < Q; i++) { x[z + rev[i]] = a[i * 5 + r]; y[z + rev[i]] = b[i * 5 + r]; }
+      for (let h = 1, st = N / 2; h < Q; h *= 2, st /= 2) for (let i = z; i < z + Q; i += 2 * h) for (let j = 0, k = 0; j < h; j++, k += st) { const p = i + j, q = p + h, u = x[q] * c[k] + y[q] * s[k], v = y[q] * c[k] - x[q] * s[k]; x[q] = x[p] - u; y[q] = y[p] - v; x[p] += u; y[p] += v; }
+    }
+    for (let k = 0; k < N; k++) { const i = k & Q - 1; let u = x[i], v = y[i]; for (let r = 1, t = k; r < 5; r++, t += k) { if (t >= N) t -= N; const p = r * Q + i; u += x[p] * c[t] + y[p] * s[t]; v += y[p] * c[t] - x[p] * s[t]; } a[k] = u; b[k] = v; }
+  };
+})();
+/* takes 44.1 kHz stereo, gives back the music without the singer and how much of the sound was voice */
+async function stripVocals(L, R, say) {
+  let net; try { net = await hqNet(); return await stripHQ(L, R, say, net); } catch (e) { if (net) console.error(e); return stripLight(L, R, say); }
+}
+async function stripHQ(L, R, say, net) {
+  const N = 5120, H = 1024, F = 2560, E = 8, n = L.length, win = new Float32Array(N); for (let i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / N);
+  let pk = 1e-4; for (let i = 0; i < n; i++) pk = Math.max(pk, Math.abs(L[i]), Math.abs(R[i])); const up = 0.9 / pk;
+  const T = onPhone ? 64 : 128, oL = new Float32Array(n), oR = new Float32Array(n), frames = Math.ceil((n + N) / H), re = new Float32Array(T * N), im = new Float32Array(T * N), x = new Float32Array(T * F * 4), ev = new Float32Array(T), et = new Float32Array(T); let all = 0, voice = 0, gap = performance.now();
+  const rest = async () => { if (performance.now() - gap > 30) { await new Promise(r => setTimeout(r)); gap = performance.now(); } };
+  /* each stretch is heard with 8 frames of music on both sides, and blends into the next one over 8 more */
+  for (let f0 = -E; f0 < frames; f0 += T - 3 * E) {
+    const last = f0 + T - 3 * E >= frames; x.fill(0); re.fill(0); im.fill(0);
+    for (let t = Math.max(0, -f0); t < T && f0 + t < frames; t++) {
+      const a = re.subarray(t * N, t * N + N), b = im.subarray(t * N, t * N + N), p = (f0 + t) * H - N + H; for (let i = Math.max(0, -p); i < N && p + i < n; i++) { a[i] = L[p + i] * win[i] * up; b[i] = R[p + i] * win[i] * up; } FFT5(a, b);
+      for (let k = 3; k < F; k++) { const j = N - k, i = (t * F + k) * 4; x[i] = (a[k] + a[j]) / 2; x[i + 1] = (b[k] - b[j]) / 2; x[i + 2] = (b[k] + b[j]) / 2; x[i + 3] = (a[j] - a[k]) / 2; }
+      await rest();
+    }
+    const by = 1.019, y = await net(x, T);
+    for (let t = 0; t < T; t++) { let v = 0, s = 0; for (let k = 14; k < 930; k++) for (let j = 0; j < 4; j++) { const i = (t * F + k) * 4 + j; s += x[i] ** 2; v += (x[i] - y[i] * by) ** 2; } ev[t] = v; et[t] = s; }
+    /* where nobody sings, the song's own sound goes through untouched */
+    const quiet = t => { let most = 0; for (let i = Math.max(0, t - 10); i <= Math.min(T - 1, t + 10); i++) if (et[i] > 1e-6) most = Math.max(most, ev[i] / et[i]); return most < 0.01 ? 1 : 0; }, calm = Array.from({ length: T }, (_, t) => quiet(t));
+    for (let t = Math.max(E, -f0); t < T - E && f0 + t < frames; t++) {
+      const g = Math.min(1, f0 < 0 ? 1 : (t - E + 0.5) / E, last ? 1 : (T - E - t - 0.5) / E); let u = 0; for (let i = -4; i <= 4; i++) u += calm[Math.max(0, Math.min(T - 1, t + i))] / 9; if (!calm[t]) u = 0;
+      const a = re.subarray(t * N, t * N + N), b = im.subarray(t * N, t * N + N), o = t * F * 4;
+      for (let k = 0; k <= F; k++) {
+        const i = o + k * 4, j = k ? N - k : 0; let p = 0, q = 0, r = 0, s = 0;
+        if (k < F) { p = by * y[i] * (1 - u) + x[i] * u; q = by * y[i + 1] * (1 - u) + x[i + 1] * u; r = by * y[i + 2] * (1 - u) + x[i + 2] * u; s = by * y[i + 3] * (1 - u) + x[i + 3] * u; all += g * (x[i] ** 2 + x[i + 1] ** 2 + x[i + 2] ** 2 + x[i + 3] ** 2); voice += g * ((x[i] - p) ** 2 + (x[i + 1] - q) ** 2 + (x[i + 2] - r) ** 2 + (x[i + 3] - s) ** 2); }
+        if (k < 3) { q = s = 0; }
+        /* write back conjugated, so the same forward transform undoes itself */
+        a[k] = p - s; b[k] = -(q + r); a[j] = p + s; b[j] = q - r;
+      }
+      FFT5(a, b); const p = (f0 + t) * H - N + H; for (let i = Math.max(0, -p); i < N && p + i < n; i++) { const w = win[i] * g / N / 1.875 / up; oL[p + i] += a[i] * w; oR[p + i] -= b[i] * w; }
+      await rest();
+    }
+    say(Math.min(1, (f0 + T) / frames)); await new Promise(r => setTimeout(r)); if (last) break;
+  }
+  return { L: oL, R: oR, share: all ? voice / all : 0, how: 'hq' };
 }
 /* ---------- lyrics from files: PDF, Word, text, pictures, and the words inside a recording ---------- */
 const own = async (id, file) => { const e = $(id); if (e) { const s = document.createElement('script'); s.textContent = e.textContent; document.head.append(s); s.remove(); e.remove(); } else await script(file); };
@@ -1780,9 +1877,10 @@ const ask = m => new Promise((ok, no) => { if (!W) return setTimeout(() => { try
 let DB = null;
 const dbReady = new Promise(ok => { try { const r = indexedDB.open('mck-studios', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => { DB = r.result; ok(); }; r.onerror = () => ok(); } catch (e) { ok(); } });
 const kv = (k, v) => new Promise(ok => { if (!DB) return ok(); try { const t = DB.transaction('kv', v === undefined ? 'readonly' : 'readwrite'), s = t.objectStore('kv'), r = v === undefined ? s.get(k) : s.put(v, k); t.oncomplete = () => ok(r.result); t.onerror = t.onabort = () => ok(); } catch (e) { ok(); } });
+let savedAt = 0; const showSaved = () => { const e = $('savedat'); if (e && savedAt) e.textContent = `Saved ${new Date(savedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`; };
 let saveT; const save = () => { clearTimeout(saveT); saveT = setTimeout(saveNow, 500); };
 const newId = () => 's' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
-const saveNow = () => { P.id ||= newId(); P.saved = Date.now(); const s = JSON.stringify(P); backupSoon(); return Promise.all([kv('project', s), kv('p:' + P.id, s)]); };
+const saveNow = () => { P.id ||= newId(); P.saved = Date.now(); const s = JSON.stringify(recd?.song ? { ...P, song: recd.song } : P); savedAt = P.saved; showSaved(); backupSoon(); return Promise.all([kv('project', s), kv('p:' + P.id, s)]); };
 const kvKeys = (pre = 'p:') => new Promise(ok => { if (!DB) return ok([]); const r = DB.transaction('kv').objectStore('kv').getAllKeys(); r.onsuccess = () => ok(r.result.filter(k => String(k).startsWith(pre))); r.onerror = () => ok([]); });
 const kvDel = k => new Promise(ok => { if (!DB) return ok(); const t = DB.transaction('kv', 'readwrite'); t.objectStore('kv').delete(k); t.oncomplete = t.onerror = () => ok(); });
 /* the song library */
@@ -1961,7 +2059,7 @@ async function record(fix) {
   try {
     if (pl) halt();
     await openMic(); setTab('vocals'); mode = 'song'; const on = !fix && goOn?.id === P.id && goOn.to; goOn = null; drawGo(); if (on) cursor = on; else if (cursor >= totalSteps()) cursor = 0; cursor = Math.floor(cursor / 16) * 16; if (fix) cursor = Math.max(0, Math.floor(fix.from / 16) * 16 - 16); document.activeElement?.blur?.();
-    recd = { parts: [], step: cursor, punch: fix }; await start({ song: true, count: true, hole: fix }); recd.t0 = pl.t0;
+    recd = { parts: [], step: cursor, punch: fix }; await start({ song: true, count: true, hole: fix }); recd.t0 = pl.t0; holdRescue();
     const mine = recd; setTimeout(() => { if (recd === mine) { $('count').hidden = true; status(mine.punch ? `Your line starts at ${spot(mine.punch.from)}` : on ? `Recording from bar ${on / 16 + 1}` : 'Recording'); } }, (pl.t0 - ctx.currentTime) * 1000);
     if (fix) setTimeout(() => { if (recd === mine) status('Recording your line'); }, (pl.t0 - ctx.currentTime + (fix.from - cursor) * pl.st) * 1000);
     drawPlay(); cueStart(); if (P.lyrics || P.sheets?.length) $('lyr').scrollIntoView({ block: 'start' });
@@ -1970,7 +2068,11 @@ async function record(fix) {
 async function stopRec(cut) {
   const r = recd; recd = null; const end = ctx.currentTime, grown = r.song && P.song; if (grown) P.song = r.song; halt(true); fresh(); drawPlay();
   const lat = Math.min(0.35, (ctx.outputLatency || 0) + (ctx.baseLatency || 0) + (mic?.getAudioTracks()[0]?.getSettings().latency || 0.01));
-  closeMic(); const sr = ctx.sampleRate, n = r.parts.reduce((a, p) => a + p.length, 0), all = new Float32Array(n); let o = 0; for (const p of r.parts) { all.set(p, o); o += p.length; }
+  closeMic(); await keepTake(r, end, lat, ctx.sampleRate, grown, cut); dropRescue();
+}
+/* turns what the microphone heard into a take */
+async function keepTake(r, end, lat, sr, grown, cut) {
+  const n = r.parts.reduce((a, p) => a + p.length, 0), all = new Float32Array(n); let o = 0; for (const p of r.parts) { all.set(p, o); o += p.length; }
   if (grown) drawSong(); const st = stepSec(), pre = 4 * st, a = Math.max(0, Math.round((r.t0 - pre + lat - r.first) * sr)); /* keep one beat of pickup */
   if (!n || end < r.t0 + 0.4 || n - a < sr * 0.4) { status('Ready'); return toast('That was too short to keep. Press Record and wait for the count.'); }
   const fix = r.punch && { ...r.punch, to: Math.min(r.punch.to, r.step + (end - r.t0) / st) }; if (fix && fix.to - fix.from < 2) { status('Ready'); return toast('That stopped before your line, so nothing was changed.'); }
@@ -1980,7 +2082,7 @@ async function stopRec(cut) {
     const loud = [...lv].sort((p, q) => p - q)[Math.floor(lv.length * 0.9)], tail = lv.slice(Math.floor(at / H)).filter(v => v > loud * 0.18).length;
     if (r.step >= T || tail > 4) { song = grown.map(b => ({ ...b })); song[song.length - 1].b = Math.max(4, Math.ceil((last - T) / 64) * 4); } else { x = x.slice(0, at); last = T; } }
   const next = Math.ceil((last - 3) / 16) * 16; goOn = !fix && (song || next < T) ? { id: P.id, from: r.step, to: next } : null; cursor = r.step >= T && !song ? 0 : r.step; drawGo();
-  await addTake(x, sr, r.step - 4, fix ? fix.role : $('role').value, fix, song); if (cut) toast('Recording stopped when you left the app. Everything up to then is kept.');
+  await addTake(x, sr, r.step - 4, fix ? fix.role : r.role || $('role').value, fix, song); if (cut === 'rescue') toast('The app closed while you were recording. Everything up to the last save was brought back as a take.'); else if (cut) toast('Recording stopped when you left the app. Everything up to then is kept.');
 }
 /* is there a voice in the beat before the first bar, or only breathing */
 function pickup(x, sr) { const n = Math.round(4 * stepSec() * sr), rms = (a, b) => { let e = 0; for (let i = a; i < b; i++) e += x[i] * x[i]; return Math.sqrt(e / Math.max(1, b - a)); }, H = Math.round(sr * 0.05); let m = 0, p = 0; for (let i = 0; i + H < x.length; i += H) { const v = rms(i, i + H); if (i + H <= n) p = Math.max(p, v); else m = Math.max(m, v); } return p > m * 0.12; }
@@ -2171,13 +2273,20 @@ async function makeStrip(id, say) {
   const q = await stripVocals(b.getChannelData(0), b.getChannelData(1), v => say(`Removing vocals, ${Math.round(v * 100)}%`)), i16 = x => Int16Array.from(x, v => Math.max(-1, Math.min(1, v)) * 32767);
   r.n = { L: i16(q.L), R: i16(q.R), sr: 44100, share: q.share, how: q.how }; await kv('a:' + id, r); return r.n;
 }
+/* songs cleaned by the older remover are done again with the strong one, quietly, while the old version keeps playing */
+let redoing = false;
+async function redoStrips() {
+  if (redoing || importing) return; redoing = true; try {
+    for (const k of [...P.imports]) { const r = raw[k.id]; if (!k.strip || !r?.n || r.n.how === 'hq') continue; if (!await hqNet().catch(() => null)) break; const was = r.n; await makeStrip(k.id, () => { }); if (r.n.how !== 'hq') { r.n = was; await kv('a:' + k.id, r); break; }
+      while (pl || recd) await new Promise(ok => setTimeout(ok, 1000)); if (P.imports.some(x => x.id === k.id)) { readyImport(k.id); draw(); toast(`${k.name} was cleaned again with the stronger vocal remover.`); } } } catch (e) { console.error(e); } redoing = false;
+}
 let importing = false; const impSay = t => { status(t || 'Ready'); $('toimport').disabled = $('impfile').disabled = importing = !!t; $('toimport').textContent = t ? t.replace('Removing vocals', 'Vocals') : 'Import song'; drawOwn(t || ''); };
 async function switchStrip(id, on) {
   const r = raw[id]; if (!r || importing || recd) return;
   if (on && !r.n) { try { impSay('Removing vocals'); await makeStrip(id, impSay); } catch (e) { impSay(); return toast(noStrip(e)); } impSay(); }
-  const k = P.imports.find(x => x.id === id); if (!k) return; edit(() => k.strip = on); again(); if (on && r.n.how === 'center') toast(ROUGH);
+  const k = P.imports.find(x => x.id === id); if (!k) return; edit(() => k.strip = on); again(); if (on && r.n.how !== 'hq') toast(ROUGH(r.n.how));
 }
-const ROUGH = 'This browser has no graphics acceleration, so a simpler vocal remover was used. Expect more of the voice left behind.', noStrip = e => e?.message === 'mono' ? 'The vocals could not be removed. This is a mono file and this browser has no graphics acceleration.' : 'The vocals could not be removed here, so you have the original.';
+const ROUGH = how => how === 'light' ? 'This browser cannot run the strong vocal remover, so the light one was used and some voice may be left. The latest Chrome, Edge or Safari does better.' : 'This browser has no graphics acceleration, so a simpler vocal remover was used. Expect more of the voice left behind.', noStrip = e => e?.message === 'mono' ? 'The vocals could not be removed. This is a mono file and this browser has no graphics acceleration.' : 'The vocals could not be removed here, so you have the original.';
 /* ---------- your own song, used the same way as a ready-made beat ---------- */
 const BEATCH = ['drums', 'bass', 'chords', 'lead', 'extra'], NOBEAT = Object.fromEntries(BEATCH.map(c => [c, true]));
 let songs = []; /* every song brought in, ready for any project */
@@ -2241,7 +2350,7 @@ async function bringIn(f, home) {
   let old = ''; if (whole && P.takes.length) { old = await freshSong(name); home = P.id; }
   if (whole) { setTab('beat'); useSong(k); $('own').scrollIntoView({ block: 'center' }); }
   else { edit(() => { P.imports.push({ ...k, start: cursor, nudge: 0, vol: 80, mute: false, rate: 1 }); if (q) lockTo(P.imports[P.imports.length - 1]); readyImport(id); }); mode = 'song'; }
-  let note = '', strip = false; try { const n = await makeStrip(id, impSay); strip = n.share > NOVOX; note = !strip ? 'No singing was found, so it plays as it came.' : n.how === 'center' ? ROUGH : 'The singing is out.'; } catch (e) { note = noStrip(e); }
+  let note = '', strip = false; try { const n = await makeStrip(id, impSay); strip = n.share > NOVOX; note = !strip ? 'No singing was found, so it plays as it came.' : n.how !== 'hq' ? ROUGH(n.how) : 'The singing is out.'; } catch (e) { note = noStrip(e); }
   while (recd) await new Promise(r => setTimeout(r, 300));
   if (P.id !== home) { if (whole) await keepSong({ ...k, strip }); if (!strip) { const o = await kv('p:' + home); if (o) await kv('p:' + home, o.replace(new RegExp(`("id":"${id}","name":"(?:[^"\\\\]|\\\\.)*","strip":)true`), '$1false')); } return; }
   const now = P.imports.find(x => x.id === id); if (!now) return; now.strip = strip; readyImport(id); save(); if (whole) await keepSong(now); draw(); again();
@@ -2255,6 +2364,7 @@ async function restore() {
   for (const id of Object.values(P.pads)) { raw[id] ||= await kv('a:' + id); if (raw[id]) bank.pads[id] = toBuf(raw[id].x, raw[id].sr); }
   let lost = 0; for (const id of new Set(P.takes.map(au))) { raw[id] ||= await kv('a:' + id); if (!raw[id]) lost++; }
   if (P.takes.length) { await matchLevel(); await polishAll(); } if (lost) toast(`${lost} recording${lost > 1 ? 's' : ''} could not be found in this browser.`);
+  setTimeout(redoStrips, 1500);
 }
 
 /* ---------- drawing ---------- */
@@ -2712,11 +2822,41 @@ let wide = perPage(), wT; addEventListener('resize', () => { clearTimeout(wT); w
 addEventListener('pagehide', saveNow);
 /* leaving the app on a phone stops the sound engine, so a recording ends there and is kept */
 if (onPhone) document.addEventListener('visibilitychange', () => { if (document.hidden) { if (recd) stopRec(true); saveNow(); } });
+/* ---------- autosave: every 30 seconds while the app is being used, in the background ---------- */
+let used = 0, touched = 0; for (const e of ['pointerdown', 'keydown', 'input', 'wheel', 'drop']) addEventListener(e, () => { used = 1; touched = Date.now(); }, { passive: true, capture: true });
+const whenFree = fn => window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 4000 }) : setTimeout(fn, 0);
+setInterval(() => { if (!used && !recd && !pl) return; used = 0; whenFree(() => { if (recd) saveRescue(); else if (!importing) saveNow(); }); }, window.MCK_TICK || 30000);
+/* a recording in progress is stored piece by piece, so closing the app or a crash cannot lose it */
+let resc = null, letGo = null;
+function holdRescue() { resc = { n: 0, at: 0, r: recd }; navigator.locks?.request('mck-rec', () => new Promise(ok => { letGo = ok; })).catch(() => { }); }
+async function saveRescue() {
+  const r = recd, k = resc; if (!r || !k || k.r !== r || !r.parts.length) return; const some = r.parts.slice(k.at), n = some.reduce((a, p) => a + p.length, 0), x = new Float32Array(n); let o = 0; for (const p of some) { x.set(p, o); o += p.length; } k.at += some.length;
+  await kv(`r:${k.n++}`, x); if (recd !== r) return; await kv('rescue', { id: P.id, n: k.n, sr: ctx.sampleRate, t0: r.t0, first: r.first, step: r.step, punch: r.punch, role: $('role').value, song: r.song && P.song, end: ctx.currentTime }); await saveNow(); if (recd !== r) dropRescue(k.n);
+}
+async function dropRescue(n = resc?.n) { letGo?.(); letGo = null; resc = null; await kvDel('rescue'); for (let i = 0; i < (n || 0); i++) kvDel(`r:${i}`); }
+async function rescue() {
+  const m = await kv('rescue'); if (!m) return; if (navigator.locks && !await navigator.locks.request('mck-rec', { ifAvailable: true }, l => !!l).catch(() => true)) return; /* still being recorded in another window */
+  if (m.id === P.id && !recd) { const parts = []; for (let i = 0; i < m.n; i++) { const x = await kv(`r:${i}`); if (x) parts.push(x); } if (parts.length) { await audio(); await keepTake({ ...m, parts }, m.end, 0.01, m.sr, m.song, 'rescue'); } } else if (m.id !== P.id) return;
+  await dropRescue(m.n);
+}
+/* ---------- new versions: every open copy moves over by itself, but never in the middle of something ---------- */
+let lookNew = () => { }, newer = false, looked = 0; const look = () => { if (navigator.onLine !== false && Date.now() - looked > 60000) { looked = Date.now(); lookNew(); } };
+setInterval(look, 300000); addEventListener('online', look); addEventListener('focus', look); document.addEventListener('visibilitychange', () => { if (!document.hidden) look(); });
+const calm = () => { const a = document.activeElement, typing = a && (/^(TEXTAREA|SELECT)$/.test(a.tagName) || a.tagName === 'INPUT' && /text|search|number/.test(a.type)); return !pl && !recd && !importing && !redoing && !busy && !reading && !mic && !foldBusy && !jobs.size && !$('export').disabled && $('handbar').hidden && $('lockbar').hidden && $('dropzone').hidden && Date.now() - touched > (typing ? 60000 : 12000); };
+function moveOn() { if (newer) return; newer = true; const t = setInterval(async () => { if (!calm()) return; clearInterval(t); clearTimeout(saveT); await saveNow(); await kv('resume', { at: Date.now(), id: P.id, undo: undo.slice(-40), redo: redo.slice(-10), tab, cursor, mode, goOn, y: scrollY }); location.reload(); }, 1500); }
+/* after moving over: the same screen, the same place in the song, and Undo still works */
+async function resume() {
+  const m = await kv('resume'); if (!m) return; kvDel('resume'); if (m.id !== P.id || Date.now() - m.at > 120000) return; undo.push(...m.undo); redo.push(...m.redo); cursor = m.cursor; mode = m.mode; goOn = m.goOn; setTab(m.tab); draw(); drawGo(); scrollTo(0, m.y); toast('McK-studios just updated itself. Your work is right where you left it.');
+}
+/* the copy you keep on a computer fetches new versions from the app's address and opens in them next time */
+if (location.protocol === 'file:' && window.MCK_FILE) lookNew = async () => {
+  try { const v = await (await fetch(window.MCK_FILE.at + 'version.json', { cache: 'no-store' })).json(); if (newer || !(parseFloat(v.v) > parseFloat(window.MCK_FILE.v))) return; const t = await (await fetch(`${window.MCK_FILE.at}McK-studios.html?${v.id}`)).text(); if (t.length !== v.size || !t.trimEnd().endsWith('</html>')) return; await kv('newapp', { v: v.v, html: t }); if ((await kv('newapp'))?.v !== v.v) return; localStorage.setItem('mck-app', v.v); moveOn(); } catch (e) { }
+};
+setTimeout(look, 4000);
 /* the app's own address: works offline after the first visit, and can sit on the home screen */
 if (WEB) {
-  /* a new version takes over at once when nothing is going on, and asks when something is */
-  if (navigator.serviceWorker?.controller) navigator.serviceWorker.addEventListener('controllerchange', async () => { if (performance.now() < 30000 && !undo.length && !pl && !recd && !importing && !busy) { await saveNow(); location.reload(); } else toast('A newer version of McK-studios is ready.', 'Update now', async () => { if (recd) return; await saveNow(); location.reload(); }); }, { once: true });
-  navigator.serviceWorker?.register('sw.js').catch(() => { }); navigator.storage?.persist?.().catch(() => { });
+  let reg = null, had = !!navigator.serviceWorker?.controller; navigator.serviceWorker?.addEventListener('controllerchange', () => { if (had) moveOn(); had = true; });
+  navigator.serviceWorker?.register('sw.js').then(r => { reg = r; }).catch(() => { }); lookNew = () => reg?.update().catch(() => { }); navigator.storage?.persist?.().catch(() => { });
   let ask4 = null; const bar = v => $('homebar').hidden = !v, apple = /iPhone|iPad/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask4 = e; kv('nohome').then(n => bar(!n)); });
   addEventListener('appinstalled', () => bar(false));
@@ -2726,7 +2866,7 @@ if (WEB) {
 }
 
 setMore(0); draw(); setTab('beat'); requestAnimationFrame(frame);
-(async () => { await dbReady; loadMine(); loadVox().then(drawVox); setMore(await kv('more')); snooze = await kv('snooze') || 0; $('follow').checked = await kv('follow') !== false; findFolder(); kv('artist').then(a => { if (a) $('artist').value = a; }); kv('owner').then(a => { if (a) $('owner').value = a; }); const s = await kv('project'); try { const p = s && JSON.parse(s); if (okProject(p) && !undo.length) { P = p; P.imports ||= []; P.mix.imports ??= 80; draw(); } } catch (e) { } await ensure(); status('Ready'); await restore(); })();
+(async () => { await dbReady; loadMine(); loadVox().then(drawVox); setMore(await kv('more')); snooze = await kv('snooze') || 0; $('follow').checked = await kv('follow') !== false; findFolder(); kv('artist').then(a => { if (a) $('artist').value = a; }); kv('owner').then(a => { if (a) $('owner').value = a; }); const s = await kv('project'); try { const p = s && JSON.parse(s); if (okProject(p) && !undo.length) { P = p; P.imports ||= []; P.mix.imports ??= 80; draw(); } } catch (e) { } await ensure(); status('Ready'); await resume(); await restore(); await rescue(); })();
 
 </script>
 </body>
