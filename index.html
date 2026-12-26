@@ -123,6 +123,8 @@ textarea{width:100%;min-height:150px;resize:vertical;font:inherit;font-size:17px
 #cue{position:relative;height:52vh;overflow-y:auto;background:var(--well);border-radius:6px;padding:12px 16px 40vh;font-size:clamp(22px,3vw,34px);line-height:1.35;font-weight:600}#cue p{margin:0 0 .35em;padding:2px 10px;border-radius:6px;opacity:.62}#cue p.h{font-size:.6em;opacity:.8;margin-top:1em}#cue p.on{opacity:1;background:var(--red);color:#fff}
 .rec #words{font-size:clamp(20px,2.6vw,28px);height:52vh}
 #cutpanel{margin-top:0;margin-bottom:14px}#cutwrap{position:relative;margin:10px 0 6px;overflow:hidden;border-radius:6px}#cutc{display:block;width:100%;touch-action:pan-y;cursor:pointer;-webkit-user-select:none;user-select:none}#cutc:focus-visible{outline:3px solid var(--bass);outline-offset:-3px}#cuthead{position:absolute;top:0;bottom:0;width:2px;background:#fff;pointer-events:none}#cutsay{min-height:1.45em;margin-bottom:10px}#cutdo{background:var(--red);color:#fff;border-color:#8e190d}button:disabled{opacity:.45;cursor:default}
+#dropzone{position:fixed;inset:0;z-index:30;background:#0c1b18e6;display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:14px;padding:18px}#dropzone[hidden]{display:none}#dropzone>div{display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;text-align:center;border:3px dashed #8db49a;border-radius:14px;color:#efebe0;padding:12px;font-size:16px}#dropzone>div>*{pointer-events:none}#dropzone b{font-size:clamp(20px,3vw,34px);font-stretch:112%}#dropzone>div:first-child{grid-row:1/3}#dropzone .on{background:var(--red);border-color:#fff}#dropzone.one{grid-template:1fr/1fr}#dropzone.one>div:not(:first-child){display:none}
+#lockbar{position:fixed;left:50%;top:50%;translate:-50% -50%;z-index:25;width:min(560px,94vw);max-height:90vh;overflow:auto;background:var(--panel);border:2px solid var(--red);border-radius:12px;padding:18px;box-shadow:0 12px 50px #0008}#lockbar p{margin:10px 0}#lockbar .row{margin-top:14px}#lockpick{background:var(--red);color:#fff;border-color:#8e190d}
 #goon{margin:10px 0}#gonext{background:var(--red);color:#fff;border-color:#8e190d}
 #voxedit{margin-top:12px;border-top:1px solid var(--line)}#voxgroups{display:grid;gap:18px;padding:14px 0}#voxgroups h3{margin:0 0 4px}#voxgroups select{width:100%;min-width:0}#voxedit form{margin-top:10px}#eqc{display:block;width:100%;height:90px;background:var(--screen);border-radius:6px}#phonel{display:flex;gap:8px;align-items:center;min-height:44px;font-weight:600}#phonel input{width:20px;height:20px;accent-color:var(--red)}
 #keys{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;margin:8px 0}#keys button{padding:0;min-height:56px;font-size:14px;align-content:end}#keys .black{min-height:40px;align-self:start}#keys button[aria-pressed=true]{background:var(--red);color:#fff;border-color:#8e190d}@media(max-width:760px){#keys{grid-template-columns:repeat(6,minmax(0,1fr))}#keys button,#keys .black{min-height:44px}}
@@ -173,7 +175,7 @@ footer{padding-top:18px;padding-bottom:40px;color:var(--dim)}footer b{color:var(
 <main class="wrap">
 
 <section id="beat">
-  <div class="lead"><div><h2>Step 1. Get your beat</h2><p>Bring your own song or pick a ready-made beat. Listen first, then press Record over it.</p></div><button class="morebtn" aria-pressed="false">Show all controls</button></div>
+  <div class="lead"><div><h2>Step 1. Get your beat</h2><p>Drag a song file in from your computer, choose one, or pick a ready-made beat. Listen first, then press Record over it.</p></div><button class="morebtn" aria-pressed="false">Show all controls</button></div>
   <div class="have" id="have1" hidden></div>
   <div id="own"></div>
   <h2 id="orh">Or use a ready-made beat</h2>
@@ -190,7 +192,7 @@ footer{padding-top:18px;padding-bottom:40px;color:var(--dim)}footer b{color:var(
   <div class="panel pro"><div class="row"><h2>Song order</h2><span class="dim" id="blockname"></span></div>
     <div class="row"><button data-b="left">Move earlier</button><button data-b="right">Move later</button><button data-b="less">4 bars shorter</button><button data-b="more">4 bars longer</button><button data-b="del">Remove</button><select id="addblock" aria-label="Add a section after this one"></select></div></div>
 
-  <div class="panel pro" id="imppanel"><div class="row"><h2>Fine-tune imported sounds</h2><label class="file push">Import song<input type="file" id="impfile" accept="audio/*,video/mp4"></label></div>
+  <div class="panel pro" id="imppanel"><div class="row"><h2>Fine-tune imported sounds</h2><label class="file push">Import song<input type="file" id="impfile" accept="audio/*,video/mp4,video/quicktime,.m4a,.m4p,.aif,.aiff,.caf,.flac,.opus"></label></div>
     <p class="dim" id="imphelp">Bring in an instrumental or a full song. The vocals come out automatically, and its tempo and key are detected so your drums, bass and voice line up with it. You can switch back to the original any time.</p><div id="imports"></div></div>
 
   <div class="panel pro"><div class="row"><h2>Edit the drums</h2><span class="seg" id="secs" role="group" aria-label="Section to edit"></span><span class="seg push" id="bars" role="group" aria-label="Bars shown"></span><button id="copybar">Copy to all 4 bars</button></div>
@@ -227,7 +229,7 @@ footer{padding-top:18px;padding-bottom:40px;color:var(--dim)}footer b{color:var(
       <div class="row" style="margin-top:10px"><button id="miccheck">Check my mic</button><button id="hear" class="pro" aria-pressed="false">Hear myself</button><button id="spk" aria-pressed="false">I have no headphones</button></div>
       <div id="inm" style="margin-top:12px" hidden><div id="inmeter" style="height:14px;border-radius:7px;background:var(--well);overflow:hidden"><i style="display:block;height:100%;transform-origin:left;transform:scaleX(0);background:#2f8f6a"></i></div><p id="intip" class="dim" style="margin-top:6px">Rap your loudest line.</p></div>
       <div id="micmsg" class="warn" role="alert" hidden></div>
-      <div class="row" style="margin-top:12px"><label class="file">Add a vocal from a file<input type="file" id="voxfile" accept="audio/*,video/mp4"></label></div>
+      <div class="row" style="margin-top:12px"><label class="file">Add a vocal from a file<input type="file" id="voxfile" accept="audio/*,video/mp4,.m4a,.aif,.aiff,.caf,.flac,.opus"></label></div>
       <div id="takes"></div>
     </div>
     <div class="panel" style="margin-top:0"><div class="row"><h2>Sound of your voice</h2><span class="seg push" role="group" aria-label="Compare"><button id="abmix">With effects</button><button id="abraw">Without</button></span></div>
@@ -286,8 +288,10 @@ footer{padding-top:18px;padding-bottom:40px;color:var(--dim)}footer b{color:var(
   </div>
 </section>
 </main>
-<footer class="wrap"><p><b>© 2026 McKinney Holdings LLC. Version 2.4.</b> All rights reserved.</p>
-  <details><summary>Credits and licenses</summary><p>Vocal removal uses <b>Spleeter</b>, © 2019-present Deezer SA, MIT License, and <b>TensorFlow.js</b>, © Google LLC, Apache License 2.0. The recorded drums and instruments come from the <b>Versilian Community Sample Library</b>, <b>VSCO 2 Community Edition</b>, Karoryfer Samples (<b>Emilyguitar</b>, <b>Shinyguitar</b>, <b>Black And Blue Basses</b>), <b>Virtuosity Drums</b> and the <b>Sonic Pi</b> sample set, all released to the public domain under CC0 1.0. PDF files are read with <b>pdf.js</b> by Mozilla, under the Apache License 2.0. Words in recordings are written out by <b>Whisper</b> by OpenAI, under the MIT license, on your own device. MP3 files are made with <b>lamejs</b> 1.2.1, LGPL, github.com/zhuker/lamejs. The typeface is <b>Archivo</b>, SIL Open Font License 1.1. These parts belong to their owners. If you build on someone else's recording, get their permission before you release or sell the song, even with the vocals removed.</p></details></footer>
+<footer class="wrap"><p><b>© 2026 McKinney Holdings LLC. Version 2.5.</b> All rights reserved.</p>
+  <details><summary>Credits and licenses</summary><p>Vocal removal uses <b>Spleeter</b>, © 2019-present Deezer SA, MIT License, and <b>TensorFlow.js</b>, © Google LLC, Apache License 2.0. The recorded drums and instruments come from the <b>Versilian Community Sample Library</b>, <b>VSCO 2 Community Edition</b>, Karoryfer Samples (<b>Emilyguitar</b>, <b>Shinyguitar</b>, <b>Black And Blue Basses</b>), <b>Virtuosity Drums</b> and the <b>Sonic Pi</b> sample set, all released to the public domain under CC0 1.0. PDF files are read with <b>pdf.js</b> by Mozilla, under the Apache License 2.0. Words in recordings are written out by <b>Whisper</b> by OpenAI, under the MIT license, on your own device. Apple Lossless files are read with code based on Apple's <b>ALAC</b> decoder and <b>alac.js</b> by Audiocogs, under the Apache License 2.0. MP3 files are made with <b>lamejs</b> 1.2.1, LGPL, github.com/zhuker/lamejs. The typeface is <b>Archivo</b>, SIL Open Font License 1.1. These parts belong to their owners. If you build on someone else's recording, get their permission before you release or sell the song, even with the vocals removed.</p></details></footer>
+<div id="dropzone" hidden><div data-spot="beat"><b id="dropsay">Make it my beat</b><span id="dropsub"></span></div><div data-spot="voice"><b>Add it as my vocal</b><span>Lands at the white marker</span></div><div data-spot="words"><b>Write out its words</b><span>Goes to the lyrics pad</span></div></div>
+<div id="lockbar" role="dialog" aria-labelledby="locktitle" hidden><h2 id="locktitle"></h2><p id="locktext"></p><p><b>These work:</b> MP3, WAV, M4A, FLAC and AIFF files, songs you bought from the iTunes Store (very old ones can be locked), songs from your own CDs, and beats you downloaded.</p><p id="lockmac"><b>In Apple's Music app:</b> click the song, then choose File and Show in Finder. Drag that file here. If its name ends in .m4p, it is locked.</p><div class="row"><button id="lockpick">Choose a song file</button><button id="lockx">Close</button></div></div>
 <div id="handbar" role="status" hidden><p><b>Your file is ready</b><br><span id="handname"></span></p><button id="hand">Save or send</button><button id="handx">Close</button></div><div id="count" hidden></div><div id="toast" role="status" hidden></div>
 <script>
 /* Sound engine: pure functions, no browser objects. The page runs this in a worker. */
@@ -895,7 +899,107 @@ function makeDSP() {
   }
   return { rng, coef, filt, drum, inst, vinyl, lufs, analyze, detect, tune, vocal, voiceKey, HARMONY, master, spectrum, store, KITS, DRUMS, INSTS, BANDS, amp, dB, hz, clamp };
 }
-const DSP = makeDSP();
+const DSP = makeDSP();/* Files Chrome cannot read by itself: AIFF, Apple's CAF, and Apple Lossless.
+   The Apple Lossless part follows Apple's ALAC reference decoder and its JavaScript port alac.js by Audiocogs, both Apache License 2.0; rewritten for McK-studios. */
+function makeLossless() {
+  const four = (d, o) => String.fromCharCode(d.getUint8(o), d.getUint8(o + 1), d.getUint8(o + 2), d.getUint8(o + 3));
+  const pcm = (d, at, n, ch, bits, little, float) => {
+    const by = bits >> 3, out = Array.from({ length: Math.min(2, ch) }, () => new Float32Array(n));
+    for (let c = 0; c < out.length; c++) for (let i = 0, o = at + c * by; i < n; i++, o += by * ch) out[c][i] = float ? by === 8 ? d.getFloat64(o, little) : d.getFloat32(o, little) : by === 1 ? d.getInt8(o) / 128 : by === 2 ? d.getInt16(o, little) / 32768 : by === 3 ? (little ? d.getUint8(o) | d.getUint8(o + 1) << 8 | d.getInt8(o + 2) << 16 : d.getInt8(o) << 16 | d.getUint8(o + 1) << 8 | d.getUint8(o + 2)) / 8388608 : d.getInt32(o, little) / 2147483648;
+    return out;
+  };
+  const room = (d, at, n, ch, bits) => Math.min(n, Math.floor((d.byteLength - at) / (ch * bits / 8)));
+
+  function aiff(d) {
+    let at = 12, ch = 0, bits = 0, sr = 0, n = 0, kind = 'NONE', data = 0;
+    while (at + 8 <= d.byteLength) {
+      const id = four(d, at), len = d.getUint32(at + 4), o = at + 8;
+      if (id === 'COMM') { ch = d.getUint16(o); n = d.getUint32(o + 2); bits = d.getUint16(o + 6); sr = Math.pow(2, (d.getUint16(o + 8) & 0x7fff) - 16383 - 31) * d.getUint32(o + 10); if (four(d, 8) === 'AIFC') kind = four(d, o + 18); }
+      if (id === 'SSND') data = o + 8 + d.getUint32(o);
+      at = o + len + (len & 1);
+    }
+    if (!ch || !data) throw new Error('format'); const float = /^fl/i.test(kind); if (!float && !['NONE', 'sowt', 'twos', 'in24', 'in32'].includes(kind)) throw new Error('format'); const b = kind === 'fl64' ? 64 : float ? 32 : Math.ceil(bits / 8) * 8;
+    return { chs: pcm(d, data, room(d, data, n, ch, b), ch, b, kind === 'sowt', float), sr };
+  }
+
+  /* ---------- Apple Lossless ---------- */
+  class Bits {
+    constructor(u, from, to) { this.u = u; this.p = from * 8; this.end = to * 8; }
+    peek() { const i = this.p >> 3, u = this.u, s = this.p & 7, w = ((u[i] << 24) | (u[i + 1] << 16) | (u[i + 2] << 8) | u[i + 3]) >>> 0; return s ? ((w << s) | (u[i + 4] >> (8 - s))) >>> 0 : w; }
+    get(n) { if (!n) return 0; if (this.p > this.end) throw new Error('damaged'); const v = this.peek() >>> (32 - n); this.p += n; return v; }
+  }
+  const sign = v => v > 0 ? 1 : v < 0 ? -1 : 0;
+  function rice(b, out, n, mb0, pb, kb, size) {
+    let mb = mb0, zero = 0, c = 0;
+    while (c < n) {
+      const k = Math.min(31 - Math.clz32((mb >>> 9) + 3), kb); let w = b.peek(), pre = Math.clz32(~w >>> 0), v;
+      if (pre >= 9) { b.p += 9; v = b.get(size); }
+      else { b.p += pre + 1; v = pre; if (k !== 1) { const m = (1 << k) - 1, q = b.peek() >>> (32 - k); v = pre * m; b.p += k - 1; if (q > 1) { v += q - 1; b.p++; } } }
+      const e = v + zero; out[c++] = e & 1 ? -((e + 1) / 2) : e / 2; mb = v > 65535 ? 65535 : pb * e + mb - ((pb * mb) >> 9); zero = 0;
+      if (mb << 2 < 512 && c < n) {
+        zero = 1; const kz = Math.clz32(mb) - 24 + ((mb + 16) >> 6), mz = (1 << kz) - 1 & (1 << kb) - 1; w = b.peek(); pre = Math.clz32(~w >>> 0); let run;
+        if (pre >= 9) { b.p += 9; run = b.get(16); } else { b.p += pre + 1; const q = kz ? b.peek() >>> (32 - kz) : 0; b.p += kz; run = pre * mz + q - 1; if (q < 2) { run -= q - 1; b.p--; } }
+        if (c + run > n) throw new Error('damaged'); out.fill(0, c, c + run); c += run; if (run >= 65535) zero = 0; mb = 0;
+      }
+    }
+  }
+  function predict(res, out, n, co, act, bits, den) {
+    const sh = 32 - bits, half = den ? 1 << (den - 1) : 0; out[0] = res[0]; if (!act) { if (out !== res) out.set(res.subarray(0, n)); return; }
+    if (act === 31) { for (let i = 1, p = out[0]; i < n; i++) out[i] = p = (res[i] + p) << sh >> sh; return; }
+    for (let i = 1; i <= act && i < n; i++) out[i] = (res[i] + out[i - 1]) << sh >> sh;
+    for (let i = act + 1; i < n; i++) {
+      const top = out[i - act - 1]; let sum = 0; for (let j = 0; j < act; j++) sum += Math.imul(co[j], out[i - 1 - j] - top); let d = res[i]; const s = sign(d); out[i] = (d + top + ((sum + half) >> den)) << sh >> sh;
+      if (s) for (let j = act - 1; j >= 0; j--) { const dd = top - out[i - 1 - j], g = sign(dd) * s; co[j] -= g; d -= (act - j) * ((g * dd) >> den); if (s > 0 ? d <= 0 : d >= 0) break; }
+    }
+  }
+  function alac(u, cookie, packets) {
+    const c = new DataView(cookie.buffer, cookie.byteOffset, cookie.byteLength); let o = 0; if (four(c, 4) === 'frma') o += 12; if (c.byteLength > o + 8 && four(c, o + 4) === 'alac') o += 12;
+    const size = c.getUint32(o), depth = c.getUint8(o + 5), pb = c.getUint8(o + 6), mb = c.getUint8(o + 7), kb = c.getUint8(o + 8), nch = c.getUint8(o + 9), sr = c.getUint32(o + 20); if (!size || size > 65536 || !nch) throw new Error('format');
+    const keep = Math.min(2, nch), chs = Array.from({ length: keep }, () => new Float32Array(size * packets.length)), mix = [new Int32Array(size), new Int32Array(size)], res = new Int32Array(size), low = [new Int32Array(size), new Int32Array(size)], full = Math.pow(2, depth - 1); let at = 0;
+    for (const [from, len] of packets) {
+      const b = new Bits(u, from, from + len); let n = size, ch = 0;
+      for (;;) {
+        const tag = b.get(3); if (tag === 7) break;
+        if (tag === 6) { let k = b.get(4); if (k === 15) k += b.get(8) - 1; b.p += k * 8; continue; } if (tag === 4) { b.get(4); const al = b.get(1); let k = b.get(8); if (k === 255) k += b.get(8); if (al) b.p = (b.p + 7) & ~7; b.p += k * 8; continue; } if (tag !== 0 && tag !== 1 && tag !== 3) throw new Error('damaged');
+        const two = tag === 1 ? 2 : 1; b.get(16); const part = b.get(1), cut = b.get(2) * 8, plain = b.get(1); if (part) n = b.get(16) * 65536 + b.get(16); if (n > size) throw new Error('damaged'); let mixBits = 0, mixRes = 0;
+        if (plain) { const sh = 32 - depth; for (let i = 0; i < n; i++) for (let k = 0; k < two; k++) mix[k][i] = b.get(depth) << sh >> sh; }
+        else {
+          const bits = depth - cut + two - 1, set = []; mixBits = b.get(8); mixRes = b.get(8) << 24 >> 24;
+          for (let k = 0; k < two; k++) { const mode = b.get(4), den = b.get(4), f = b.get(3), num = b.get(5), co = new Int16Array(32); for (let i = 0; i < num; i++) co[i] = b.get(16); set.push([mode, den, f, num, co]); }
+          const extra = cut && new Bits(u, 0, b.end / 8); if (cut) { extra.p = b.p; b.p += cut * two * n; }
+          for (let k = 0; k < two; k++) { const [mode, den, f, num, co] = set[k]; rice(b, res, n, mb, (pb * f) >> 2, kb, bits); if (mode) predict(res, res, n, null, 31, bits, 0); predict(res, mix[k], n, co, num, bits, den); }
+          if (cut) for (let i = 0; i < n; i++) for (let k = 0; k < two; k++) low[k][i] = extra.get(cut);
+        }
+        const mul = plain ? 1 : Math.pow(2, cut);
+        for (let i = 0; i < n; i++) { let l = mix[0][i], r = mix[1][i]; if (two === 2 && mixRes) { const s = l + r - ((mixRes * r) >> mixBits); r = s - r; l = s; } if (!plain && cut) { l = l * mul + low[0][i]; r = r * mul + low[1][i]; } if (ch < keep) chs[ch][at + i] = l / full; if (two === 2 && ch + 1 < keep) chs[ch + 1][at + i] = r / full; }
+        ch += two;
+      }
+      at += n;
+    }
+    return { chs: chs.map(x => x.subarray(0, at)), sr };
+  }
+
+  /* an MP4 or M4A: finds the sound track, and says so when a store has locked it */
+  function mp4(d, peek) {
+    const kids = (a, z) => { const o = []; while (a + 8 <= z) { let n = d.getUint32(a), h = 8; if (n === 1) { n = d.getUint32(a + 8) * 4294967296 + d.getUint32(a + 12); h = 16; } if (!n) n = z - a; if (n < h) break; o.push([four(d, a + 4), a + h, Math.min(z, a + n)]); a += n; } return o; };
+    const path = (box, ...names) => names.reduce((b, k) => b && kids(b[1], b[2]).find(q => q[0] === k), box), moov = kids(0, d.byteLength).find(b => b[0] === 'moov'); if (!moov) throw new Error('format');
+    for (const trak of kids(moov[1], moov[2]).filter(b => b[0] === 'trak')) {
+      const t = path(trak, 'mdia', 'minf', 'stbl'); if (!t) continue; const box = Object.fromEntries(kids(t[1], t[2]).map(b => [b[0], b])), e = box.stsd && kids(box.stsd[1] + 8, box.stsd[2])[0]; if (!e) continue; if (['drms', 'drmi', 'enca', 'encv'].includes(e[0])) throw new Error('locked'); if (peek) return true; if (e[0] !== 'alac') continue;
+      const v1 = d.getUint16(e[1] + 8) === 1 ? 16 : 0, conf = kids(e[1] + 28 + v1, e[2]).flatMap(b => b[0] === 'wave' ? kids(b[1], b[2]) : [b]).find(b => b[0] === 'alac'); if (!conf) throw new Error('format');
+      const cookie = new Uint8Array(d.buffer, d.byteOffset + conf[1] + 4, conf[2] - conf[1] - 4), z = box.stsz[1], one = d.getUint32(z + 4), count = d.getUint32(z + 8), wide = !!box.co64, co = (box.co64 || box.stco)[1], chunks = d.getUint32(co + 4), sc = box.stsc[1], runs = d.getUint32(sc + 4), packets = []; let s = 0;
+      for (let k = 0, r = 0; k < chunks && s < count; k++) { while (r + 1 < runs && d.getUint32(sc + 8 + (r + 1) * 12) <= k + 1) r++; let at = wide ? d.getUint32(co + 8 + k * 8) * 4294967296 + d.getUint32(co + 12 + k * 8) : d.getUint32(co + 8 + k * 4); for (let i = d.getUint32(sc + 12 + r * 12); i > 0 && s < count; i--, s++) { const n = one || d.getUint32(z + 12 + s * 4); packets.push([at, n]); at += n; } }
+      return alac(new Uint8Array(d.buffer, d.byteOffset, d.byteLength), cookie, packets);
+    }
+    throw new Error('format');
+  }
+  function caf(d) {
+    let at = 8, f, data, dlen, cookie, pakt; while (at + 12 <= d.byteLength) { const id = four(d, at), o = at + 12; let n = d.getInt32(at + 4) * 4294967296 + d.getUint32(at + 8); if (n < 0) n = d.byteLength - o; if (id === 'desc') f = { sr: d.getFloat64(o), kind: four(d, o + 8), flags: d.getUint32(o + 12), ch: d.getUint32(o + 24), bits: d.getUint32(o + 28) }; if (id === 'data') { data = o + 4; dlen = n - 4; } if (id === 'kuki') cookie = new Uint8Array(d.buffer, d.byteOffset + o, n); if (id === 'pakt') pakt = [o, n]; at = o + n; }
+    if (!f || !data) throw new Error('format'); if (f.kind === 'lpcm') { const n = Math.floor(dlen / (f.ch * f.bits / 8)); return { chs: pcm(d, data, room(d, data, n, f.ch, f.bits), f.ch, f.bits, !!(f.flags & 2), !!(f.flags & 1)), sr: f.sr }; }
+    if (f.kind !== 'alac' || !cookie || !pakt) throw new Error('format'); const packets = [], total = d.getUint32(pakt[0] + 4); let p = pakt[0] + 24, a = data; for (let i = 0; i < total; i++) { let v = 0, q; do { q = d.getUint8(p++); v = v * 128 + (q & 127); } while (q & 128); packets.push([a, v]); a += v; } return alac(new Uint8Array(d.buffer, d.byteOffset, d.byteLength), cookie, packets);
+  }
+  return (buf, peek) => { if (peek) { try { mp4(new DataView(buf), true); } catch (e) { return e.message === 'locked'; } return false; } const pad = new Uint8Array(buf.byteLength + 8); pad.set(new Uint8Array(buf)); const d = new DataView(pad.buffer, 0, buf.byteLength), a = four(d, 0); return a === 'FORM' ? aiff(d) : a === 'caff' ? caf(d) : four(d, 4) === 'ftyp' || four(d, 4) === 'moov' || four(d, 4) === 'wide' ? mp4(d) : (() => { throw new Error('format'); })(); };
+}
+
 </script>
 <script>
 /* Beats: styles, chords and the generator that writes a full song from a style. */
@@ -1653,19 +1757,20 @@ const stepSec = () => 60 / P.bpm / 4, totalSteps = () => P.song.reduce((a, b) =>
 const perPage = () => innerWidth > 900 ? 32 : 16;
 
 /* ---------- worker, with the page itself as a fallback ---------- */
-const jobs = new Map(); let jobN = 0, W = null;
+const lossless = makeLossless(), jobs = new Map(); let jobN = 0, W = null;
 function handle(m) {
   if (m.cmd === 'drums') return Object.fromEntries(DSP.DRUMS.map(d => [d, DSP.drum(m.kit, d, m.sr)]));
   if (m.cmd === 'inst') return Object.fromEntries(m.notes.map(n => [n, DSP.inst(m.name, n, m.sr)]));
   if (m.cmd === 'vinyl') return DSP.vinyl(m.sr);
   if (m.cmd === 'load') { DSP.store.set(m.id, { x: m.x, sr: m.sr }); return 1; }
   if (m.cmd === 'vocal') return DSP.vocal(m.id, m.o);
+  if (m.cmd === 'lossless') return lossless(m.buf, m.peek);
   if (m.cmd === 'voiceKey') return DSP.voiceKey(m.ids, m.song);
   if (m.cmd === 'analyze') return DSP.analyze(m.x, m.sr);
   if (m.cmd === 'master') return DSP.master(m.L, m.R, m.sr, m.target);
 }
 try {
-  W = new Worker(URL.createObjectURL(new Blob([`${makeDSP};const DSP=makeDSP();${handle};onmessage=e=>{try{postMessage({n:e.data.n,r:handle(e.data)})}catch(x){postMessage({n:e.data.n,e:String(x)})}}`], { type: 'text/javascript' })));
+  W = new Worker(URL.createObjectURL(new Blob([`${makeDSP};const DSP=makeDSP();${makeLossless};const lossless=makeLossless();${handle};onmessage=e=>{try{postMessage({n:e.data.n,r:handle(e.data)})}catch(x){postMessage({n:e.data.n,e:String(x)})}}`], { type: 'text/javascript' })));
   W.onmessage = e => { const j = jobs.get(e.data.n); jobs.delete(e.data.n); if (j) e.data.e ? j.no(new Error(e.data.e)) : j.ok(e.data.r); };
   W.onerror = () => { W = null; jobs.forEach(j => { try { j.ok(handle(j.m)); } catch (x) { j.no(x); } }); jobs.clear(); };
 } catch (e) { W = null; }
@@ -1906,7 +2011,9 @@ let polT; const polishSoon = () => { clearTimeout(polT); polT = setTimeout(polis
 async function polishAll() { if (!P.takes.length) return; status('Mixing your vocal'); for (const id of new Set(P.takes.map(au))) await polish(id); if (!pl) status('Ready'); else if (pl.song && !recd) { cursor = Math.max(0, Math.floor(nowStep())); start({ song: true }); } }
 
 /* ---------- files ---------- */
-const decode = async f => { if (!ctx) wake(); /* reading a file does not need the sound running, and a phone may refuse to start it here */ return ctx.decodeAudioData(await f.arrayBuffer()); };
+const decode = async f => { if (!ctx) wake(); /* reading a file does not need the sound running, and a phone may refuse to start it here */ const u = await f.arrayBuffer(), keep = u.slice(0);
+  if (new DataView(u, 0, Math.min(8, u.byteLength)).byteLength === 8 && new DataView(u).getUint32(4) === 0x66747970 && lossless(u, true)) throw new Error('locked'); /* a store's lock has to be caught first, or it plays as noise */
+  try { return await ctx.decodeAudioData(u); } catch (e) { /* Apple Lossless, AIFF and CAF, or a song its store has locked */ const r = await ask({ cmd: 'lossless', buf: keep }), b = new AudioBuffer({ length: Math.max(1, r.chs[0].length), numberOfChannels: r.chs.length, sampleRate: r.sr }); r.chs.forEach((x, i) => b.copyToChannel(x, i)); return b; } };
 const mono = b => { const x = Float32Array.from(b.getChannelData(0)); if (b.numberOfChannels > 1) { const y = b.getChannelData(1); for (let i = 0; i < x.length; i++) x[i] = (x[i] + y[i]) / 2; } return x; };
 function wav(L, R, sr) {
   const n = L.length, v = new DataView(new ArrayBuffer(44 + n * 4)), s = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
@@ -2124,7 +2231,7 @@ async function importSong(f) {
   if (importing) return; const home = P.id ||= newId(); hush(); impSay('Reading the song'); try { await bringIn(f, home); } catch (e) { console.error(e); impSay(); toast('The import did not finish. Try the file again.'); } impSay();
 }
 async function bringIn(f, home) {
-  let b; try { b = await decode(f); } catch (e) { return toast('That file could not be read as audio. MP3, WAV and M4A files work.'); }
+  let b; try { b = await decode(f); } catch (e) { return /locked/.test(e?.message) || /\.m4p$/i.test(f.name) ? cannot('locked') : toast(/\.wma$/i.test(f.name) ? 'Windows Media files cannot be read here. Save it as MP3 or WAV, then drop it again.' : 'That file could not be read as audio. MP3, WAV, M4A, FLAC and AIFF files work.'); }
   if (b.duration > 900) { return toast('That file is over 15 minutes. Import a shorter one.'); }
   const id = 'i' + Date.now().toString(36), s = stereo(b), whole = b.duration > 15, name = f.name.replace(/\.[^.]+$/, '').slice(0, 60); raw[id] = { L: s.L.slice(), R: s.R.slice(), sr: s.sr }; await kv('a:' + id, raw[id]);
   impSay('Finding the speed and key'); let q = null; try { q = await ask({ cmd: 'analyze', x: await to16(mono(b), b.sampleRate, SR), sr: SR }); } catch (e) { }
@@ -2408,8 +2515,37 @@ hit('own', '[data-o]', b => {
   const o = b.dataset.o, k = mySong(), id = (k || songs[0])?.id; if (recd) return; if (o === 'pick') return $('impfile').click(); if (o === 'hear') return audition(id); if (o === 'use') return useStored(id); if (o === 'rec') return toRecord();
   if (o === 'strip') switchStrip(id, !k.strip).then(() => { const q = P.imports.find(x => x.id === id); if (q) keepSong(q); drawOwn(); });
 });
-addEventListener('dragover', e => { if (e.dataTransfer?.types?.includes('Files')) e.preventDefault(); });
-addEventListener('drop', e => { const f = e.dataTransfer?.files?.[0]; if (!f || e.defaultPrevented) return; e.preventDefault(); if (/^(audio|video)\//.test(f.type) || /\.(mp3|wav|m4a|aac|aiff?|flac|ogg|mp4)$/i.test(f.name)) { if (!recd) importSong(f); } else toast('Drop an MP3, WAV or M4A to use it as your beat. Lyrics go in the box in step 2.'); });
+/* ---------- drag and drop: any file, anywhere in the window ---------- */
+const AUDIO = /\.(mp3|wav|m4a|m4b|m4p|aac|aiff?|aifc|caf|alac|flac|ogg|oga|opus|mp4|m4v|mov|webm|wma)$/i, isSound = f => /^(audio|video)\//.test(f.type) || AUDIO.test(f.name);
+const STORES = [[/(^|\.)(music|itunes|geo\.music)\.apple\.com$/, 'Apple Music'], [/(^|\.)spotify\.(com|link)$/, 'Spotify'], [/(^|\.)(youtube\.com|youtu\.be)$/, 'YouTube'], [/(^|\.)tidal\.com$/, 'Tidal'], [/(^|\.)soundcloud\.com$/, 'SoundCloud'], [/(^|\.)deezer\.com$/, 'Deezer'], [/(^|\.)music\.amazon\.[a-z.]+$/, 'Amazon Music'], [/(^|\.)pandora\.com$/, 'Pandora']];
+/* some songs cannot leave the app they came from; this says which ones can, and where to find them */
+function cannot(what) { const mac = !onPhone && /Mac/.test(navigator.platform); $('locktitle').textContent = what === 'link' ? 'That is a web page, not a song file' : what === 'locked' ? 'The store this song came from locked it' : what ? `${what} keeps this song inside its own app` : 'That song did not come with a file'; $('locktext').textContent = what === 'link' ? 'Download the song first, then drop the file here.' : 'Streaming songs are locked, even after you download them, so no other app can open them.'; $('lockmac').hidden = !mac; $('lockbar').hidden = false; $('lockpick').focus(); }
+on('lockx', 'click', () => $('lockbar').hidden = true); on('lockpick', 'click', () => { $('lockbar').hidden = true; if (!recd) $('impfile').click(); });
+async function dropLink(url) {
+  let u; try { u = new URL(url.trim().split('\n').find(l => l && l[0] !== '#')); } catch (e) { return cannot(''); } if (!/^https?:$/.test(u.protocol)) return cannot('');
+  const store = STORES.find(([r]) => r.test(u.hostname)); if (store) return cannot(store[1]); const box = /(^|\.)dropbox\.com$/.test(u.hostname); if (box) { u.hostname = 'dl.dropboxusercontent.com'; u.searchParams.delete('dl'); u.searchParams.set('raw', '1'); }
+  const name = decodeURIComponent(u.pathname.split('/').pop() || ''); if (!AUDIO.test(name)) return cannot('link'); if (importing) return; status('Getting the song');
+  try { const r = await fetch(u.href, { credentials: 'omit', referrerPolicy: 'no-referrer' }); if (!r.ok) throw 0; const f = new File([await r.blob()], name); status('Ready'); await importSong(f); } catch (e) { status('Ready'); toast('That site does not let other apps open the file from a link. Download it, then drop the file here.'); }
+}
+async function takeFile(f, spot) {
+  if (recd) return; if (importing) return toast('One song is still being read. Drop the next one when it is done.');
+  if (/\.json$/i.test(f.name)) return openProject(f); if (!isSound(f)) { if (/\.(pdf|docx?|rtf|txt|md|lrc|pages)$/i.test(f.name) || /^(image|text)\//.test(f.type)) { setTab('vocals'); return readLyrics(f); } if (f.type || /\.\w+$/.test(f.name)) return toast(`${f.name} is not a song or a lyrics file.`); }
+  if (spot === 'voice') { setTab('vocals'); return addVoice(f); } if (spot === 'words') { setTab('vocals'); return readLyrics(f); } return importSong(f);
+}
+async function addVoice(f) { let b; try { status('Reading the vocal'); b = await decode(f); } catch (x) { status('Ready'); return x?.message === 'locked' ? cannot('locked') : toast('That file could not be read as audio.'); } mode = 'song'; await addTake(mono(b), b.sampleRate, Math.floor(cursor / 16) * 16, $('role').value); }
+let ownDrag = false; const drops = e => !ownDrag && !recd && [...(e.dataTransfer?.types || [])].length > 0 && !(e.target.closest?.('input,textarea') && !e.dataTransfer.types.includes('Files'));
+const hoverSpot = e => e.target.closest?.('#dropzone [data-spot]')?.dataset.spot || 'beat';
+function showDrop(v, e) {
+  const z = $('dropzone'); if (!v) { z.hidden = true; return; } if (z.hidden) { const items = [...(e.dataTransfer.items || [])].filter(i => i.kind === 'file'), text = items.length && items.every(i => /^(application\/(pdf|json|msword|rtf|vnd)|text\/|image\/)/.test(i.type)); z.classList.toggle('one', !!text || !items.length); $('dropsay').textContent = text ? 'Drop your file' : 'Make it my beat'; $('dropsub').textContent = text ? 'Lyrics go to the lyrics pad. Backups open as songs.' : 'The singing is taken out for you'; z.hidden = false; }
+  const s = hoverSpot(e); z.querySelectorAll('[data-spot]').forEach(q => q.classList.toggle('on', q.dataset.spot === s));
+}
+addEventListener('dragstart', () => ownDrag = true); addEventListener('dragend', () => ownDrag = false); let leaveT;
+for (const ev of ['dragenter', 'dragover']) addEventListener(ev, e => { if (!drops(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; clearTimeout(leaveT); leaveT = setTimeout(() => showDrop(false), 900); showDrop(true, e); });
+addEventListener('dragleave', e => { if (!e.relatedTarget) showDrop(false); });
+addEventListener('drop', e => {
+  if (!drops(e)) return; e.preventDefault(); const spot = hoverSpot(e), d = e.dataTransfer, f = [...d.files], link = d.getData('text/uri-list') || d.getData('text/plain'); clearTimeout(leaveT); showDrop(false);
+  if (f.length) { const one = f.find(isSound) || f[0]; if (f.length > 1) toast(`Bringing in ${one.name}. Drop the others one at a time.`); return void takeFile(one, spot); } link ? dropLink(link) : cannot('');
+});
 hit('shelfs', '[data-shelf]', b => { shelf = b.dataset.shelf; drawShelf(); }); on('savebeat', 'click', saveBeat);
 hit('shelf', '[data-v]', b => {
   const id = b.closest('.beat').dataset.id, v = b.dataset.v; if (recd) return; if (v === 'hear') return audition(id); if (v === 'rec') return toRecord(); const mySaved = songs.find(k => k.id === id); if (mySaved && v === 'use') return useStored(id);
@@ -2491,7 +2627,7 @@ on('mic', 'change', async () => { if (mic) { closeMic(); try { await openMic(); 
 on('miccheck', 'click', async () => { if (recd) return; if (mic) return closeMic(); tapped(); try { await openMic(); $('miccheck').textContent = 'Stop mic check'; } catch (e) { mic = null; micFail(e); } });
 on('hear', 'click', () => { const v = $('hear').getAttribute('aria-pressed') !== 'true'; press('hear', v); if (micNode) micNode.mon.gain.value = v ? 0.8 : 0; if (v) toast('Only use this with headphones, or it will squeal.'); });
 on('spk', 'click', () => { micOpts.spk = !micOpts.spk; press('spk', micOpts.spk); if (mic && !recd) closeMic(); toast(micOpts.spk ? 'The beat will be filtered out of your mic. Headphones still sound better.' : 'Back to full quality recording.'); });
-on('voxfile', 'change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; let b; try { b = await decode(f); } catch (x) { return toast('That file could not be read as audio.'); } mode = 'song'; await addTake(mono(b), b.sampleRate, Math.floor(cursor / 16) * 16, $('role').value); });
+on('voxfile', 'change', async e => { const f = e.target.files[0]; e.target.value = ''; if (f && !recd) addVoice(f); });
 hit('takes', 'button[data-a]', b => {
   const id = b.closest('.take').dataset.id, t = P.takes.find(x => x.id === id), a = b.dataset.a; if (recd) return; const [p, q] = selOf(t);
   if (a === 'text') return takeWords(t); if (a === 'redo') return record({ id, role: t.role, from: p, to: q }); if (/^[ab][-+]$/.test(a)) { sel[id][a[0] === 'a' ? 0 : 1] += a[1] === '+' ? 4 : -4; if (sel[id][1] <= sel[id][0]) sel[id] = [p, q]; return paintTake(b.closest('.take')); }
@@ -2547,7 +2683,6 @@ hit('complist', '[data-t]', b => { if (recd) return; const { s, e, r } = b.close
 let wordT; on('words', 'input', e => { P.lyrics = e.target.value.slice(0, 20000); save(); });
 on('addparts', 'click', () => { const w = $('words'), n = {}; w.value = (w.value ? w.value.trimEnd() + '\n\n' : '') + P.song.filter(b => b.s !== 'Intro').map(b => { n[b.s] = (n[b.s] || 0) + 1; return `[${b.s}${b.s === 'Verse' ? ' ' + n[b.s] : ''}, ${b.b} bars]\n`; }).join('\n'); P.lyrics = w.value; save(); w.focus(); });
 on('lyrfile', 'change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) readLyrics(f); }); on('follow', 'change', e => kv('follow', e.target.checked)); hit('sheets', '[data-s]', b => { const was = P.sheets; P.sheets = was.filter(k => k !== b.dataset.s); save(); drawSheets(); toast('That page is off the pad.', 'Undo', () => { P.sheets = was; save(); drawSheets(); }); });
-on('lyr', 'dragover', e => e.preventDefault()); on('lyr', 'drop', e => { const f = e.dataTransfer.files[0]; if (f) { e.preventDefault(); readLyrics(f); } });
 on('bknow', 'click', saveProject); on('bklater', 'click', () => { snooze = Date.now() + 72e6; kv('snooze', snooze); backupBar(); }); on('saveall', 'click', saveAll); on('folder', 'click', pickFolder);
 const setPart = fn => { if (recd) return; edit(() => fn(P.song[selBlock])); again(); };
 hit('ponoff', '[data-off]', b => setPart(k => { k.off = { ...k.off, [b.dataset.off]: !k.off?.[b.dataset.off] }; }));
