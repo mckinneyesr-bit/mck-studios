@@ -2579,6 +2579,8 @@ addEventListener('pagehide', saveNow);
 if (onPhone) document.addEventListener('visibilitychange', () => { if (document.hidden) { if (recd) stopRec(true); saveNow(); } });
 /* the app's own address: works offline after the first visit, and can sit on the home screen */
 if (WEB) {
+  /* a new version takes over at once when nothing is going on, and asks when something is */
+  if (navigator.serviceWorker?.controller) navigator.serviceWorker.addEventListener('controllerchange', async () => { if (performance.now() < 30000 && !undo.length && !pl && !recd && !importing && !busy) { await saveNow(); location.reload(); } else toast('A newer version of McK-studios is ready.', 'Update now', async () => { if (recd) return; await saveNow(); location.reload(); }); }, { once: true });
   navigator.serviceWorker?.register('sw.js').catch(() => { }); navigator.storage?.persist?.().catch(() => { });
   let ask4 = null; const bar = v => $('homebar').hidden = !v, apple = /iPhone|iPad/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask4 = e; kv('nohome').then(n => bar(!n)); });
